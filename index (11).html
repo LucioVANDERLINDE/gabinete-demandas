@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Painel de Demandas — Gabinete</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --azul: #1a56db;
+    --azul-claro: #e8f0fe;
+    --azul-escuro: #0f3a8a;
+    --verde: #0f7b4f;
+    --verde-claro: #e6f4ef;
+    --amarelo: #b45309;
+    --amarelo-claro: #fef3c7;
+    --vermelho: #b91c1c;
+    --vermelho-claro: #fee2e2;
+    --cinza-100: #f8f9fa;
+    --cinza-200: #e9ecef;
+    --cinza-300: #dee2e6;
+    --cinza-500: #6c757d;
+    --cinza-700: #343a40;
+    --cinza-900: #141517;
+    --font: 'DM Sans', sans-serif;
+    --mono: 'DM Mono', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--font);
+    background: #f0f4f8;
+    color: var(--cinza-900);
+    min-height: 100vh;
+    font-size: 15px;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--azul-escuro);
+    color: #fff;
+    padding: 0 2rem;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .header-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    font-size: 15px;
+    letter-spacing: -.01em;
+  }
+  .header-brand span {
+    width: 28px; height: 28px;
+    background: var(--azul);
+    border-radius: 7px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+  }
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .badge-count {
+    background: rgba(255,255,255,.15);
+    border-radius: 20px;
+    padding: 3px 12px;
+    font-size: 12px;
+    font-family: var(--mono);
+  }
+  #btn-logout {
+    background: rgba(255,255,255,.12);
+    border: none;
+    color: #fff;
+    border-radius: 7px;
+    padding: 6px 14px;
+    font-size: 13px;
+    cursor: pointer;
+    font-family: var(--font);
+  }
+  #btn-logout:hover { background: rgba(255,255,255,.22); }
+
+  /* LOGIN */
+  #tela-login {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: calc(100vh - 56px);
+    padding: 2rem;
+  }
+  .login-card {
+    background: #fff;
+    border-radius: 16px;
+    padding: 2.5rem 2rem;
+    width: 100%;
+    max-width: 380px;
+    box-shadow: 0 4px 24px rgba(0,0,0,.08);
+  }
+  .login-card h2 { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
+  .login-card p { color: var(--cinza-500); font-size: 14px; margin-bottom: 1.5rem; }
+  .field { margin-bottom: 1rem; }
+  .field label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 5px; color: var(--cinza-700); }
+  .field input {
+    width: 100%; padding: 10px 13px;
+    border: 1.5px solid var(--cinza-300);
+    border-radius: 9px;
+    font-size: 14px;
+    font-family: var(--font);
+    color: var(--cinza-900);
+    background: #fff;
+    transition: border .15s;
+  }
+  .field input:focus { outline: none; border-color: var(--azul); }
+  .btn-azul {
+    width: 100%;
+    background: var(--azul);
+    color: #fff;
+    border: none;
+    border-radius: 9px;
+    padding: 11px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: var(--font);
+    transition: background .15s;
+  }
+  .btn-azul:hover { background: var(--azul-escuro); }
+  .btn-azul:disabled { background: var(--cinza-300); cursor: not-allowed; }
+  #login-erro { color: var(--vermelho); font-size: 13px; margin-top: 8px; display: none; }
+
+  /* APP */
+  #tela-app { display: none; }
+  .container { max-width: 820px; margin: 0 auto; padding: 2rem 1.25rem; }
+
+  /* SECTION CARD */
+  .card {
+    background: #fff;
+    border-radius: 14px;
+    border: 1px solid var(--cinza-200);
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+  .card-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .09em;
+    text-transform: uppercase;
+    color: var(--cinza-500);
+    margin-bottom: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .card-label svg { width: 15px; height: 15px; }
+
+  /* TEXTAREA */
+  .big-textarea {
+    width: 100%;
+    resize: vertical;
+    min-height: 110px;
+    font-size: 14px;
+    line-height: 1.65;
+    padding: 12px 14px;
+    border: 1.5px solid var(--cinza-300);
+    border-radius: 10px;
+    font-family: var(--font);
+    color: var(--cinza-900);
+    background: var(--cinza-100);
+    transition: border .15s;
+  }
+  .big-textarea:focus { outline: none; border-color: var(--azul); background: #fff; }
+  .big-textarea::placeholder { color: #adb5bd; }
+
+  /* GEMINI KEY */
+  .key-row {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 1rem;
+    align-items: center;
+  }
+  .key-row input {
+    flex: 1;
+    padding: 9px 13px;
+    border: 1.5px solid var(--cinza-300);
+    border-radius: 9px;
+    font-size: 13px;
+    font-family: var(--mono);
+    background: var(--cinza-100);
+    color: var(--cinza-900);
+  }
+  .key-row input:focus { outline: none; border-color: var(--azul); }
+  .key-tag {
+    background: var(--azul-claro);
+    color: var(--azul-escuro);
+    border-radius: 6px;
+    padding: 3px 9px;
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  /* UPLOAD */
+  .upload-zone {
+    border: 1.5px dashed var(--cinza-300);
+    border-radius: 10px;
+    padding: 1.25rem;
+    text-align: center;
+    cursor: pointer;
+    color: var(--cinza-500);
+    font-size: 13px;
+    background: var(--cinza-100);
+    position: relative;
+    transition: border-color .15s;
+    margin-top: .75rem;
+  }
+  .upload-zone:hover { border-color: var(--azul); }
+  .upload-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .upload-zone svg { display: block; margin: 0 auto 6px; color: var(--cinza-500); }
+  .thumbs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .thumb { width: 68px; height: 68px; object-fit: cover; border-radius: 8px; border: 1px solid var(--cinza-200); }
+
+  /* BTN GERAR */
+  .btn-gerar {
+    background: var(--azul);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 12px 24px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: var(--font);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: background .15s, transform .1s;
+    margin-top: 1rem;
+  }
+  .btn-gerar:hover { background: var(--azul-escuro); }
+  .btn-gerar:active { transform: scale(.98); }
+  .btn-gerar:disabled { background: var(--cinza-300); cursor: not-allowed; transform: none; }
+
+  /* LOADING */
+  .loading {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    margin-top: 1rem;
+    color: var(--cinza-500);
+    font-size: 14px;
+  }
+  .spinner {
+    width: 18px; height: 18px;
+    border: 2.5px solid var(--cinza-200);
+    border-top-color: var(--azul);
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* RESULTADO */
+  .result-block {
+    background: var(--cinza-100);
+    border-radius: 10px;
+    padding: 14px 16px;
+    margin-bottom: .75rem;
+  }
+  .result-block-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+  }
+  .result-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--cinza-500);
+    margin-bottom: 5px;
+  }
+  .result-text {
+    font-size: 14px;
+    line-height: 1.7;
+    color: var(--cinza-900);
+  }
+  .btn-copy {
+    background: #fff;
+    border: 1px solid var(--cinza-200);
+    border-radius: 7px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: var(--font);
+    color: var(--cinza-700);
+    white-space: nowrap;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    transition: background .12s;
+    flex-shrink: 0;
+  }
+  .btn-copy:hover { background: var(--cinza-100); }
+  .btn-copy.copiado { background: var(--verde-claro); color: var(--verde); border-color: #a7f3d0; }
+
+  /* TAGS */
+  .tags-row { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 1rem; }
+  .tag {
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .tag-tipo { background: var(--azul-claro); color: var(--azul-escuro); }
+  .tag-alta { background: var(--vermelho-claro); color: var(--vermelho); }
+  .tag-media { background: var(--amarelo-claro); color: var(--amarelo); }
+  .tag-baixa { background: var(--verde-claro); color: var(--verde); }
+  .tag-bairro { background: var(--cinza-200); color: var(--cinza-700); }
+
+  /* STATUS */
+  .status-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .status-btn {
+    border-radius: 20px;
+    padding: 7px 16px;
+    font-size: 13px;
+    font-weight: 500;
+    border: 1.5px solid var(--cinza-200);
+    background: #fff;
+    color: var(--cinza-500);
+    cursor: pointer;
+    font-family: var(--font);
+    transition: all .15s;
+  }
+  .status-btn:hover { border-color: var(--azul); color: var(--azul); }
+  .status-btn.ativo { background: var(--azul-claro); border-color: var(--azul); color: var(--azul-escuro); font-weight: 600; }
+
+  /* MSG WHATS */
+  .msg-box {
+    background: #e9fbe9;
+    border: 1px solid #b7eab7;
+    border-radius: 10px;
+    padding: 14px 16px;
+    font-size: 14px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    margin-bottom: .75rem;
+    color: #1a3a1a;
+    font-family: var(--font);
+  }
+  .msg-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--verde);
+    margin-bottom: 6px;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  /* HISTORICO */
+  .hist-item {
+    background: var(--cinza-100);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    cursor: pointer;
+    transition: background .12s;
+    border: 1px solid transparent;
+  }
+  .hist-item:hover { background: var(--azul-claro); border-color: #c7d9f8; }
+  .hist-item-info { font-size: 13px; }
+  .hist-item-info strong { font-weight: 600; font-size: 14px; display: block; }
+  .hist-item-info span { color: var(--cinza-500); }
+  .hist-badge {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 3px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--cinza-900);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: all .25s;
+    pointer-events: none;
+    z-index: 999;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+
+  /* DIVIDER */
+  .divider { height: 1px; background: var(--cinza-200); margin: 1rem 0; }
+
+  /* BTN SECUNDARIO */
+  .btn-sec {
+    background: #fff;
+    border: 1.5px solid var(--cinza-200);
+    border-radius: 9px;
+    padding: 9px 18px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: var(--font);
+    color: var(--cinza-700);
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: all .12s;
+  }
+  .btn-sec:hover { border-color: var(--azul); color: var(--azul); background: var(--azul-claro); }
+
+  .btn-verde {
+    background: var(--verde);
+    color: #fff;
+    border: none;
+    border-radius: 9px;
+    padding: 9px 18px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: var(--font);
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: background .12s;
+  }
+  .btn-verde:hover { background: #085a39; }
+
+  .acoes-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: .75rem; }
+
+  @media (max-width: 600px) {
+    .container { padding: 1rem .75rem; }
+    .card { padding: 1.25rem 1rem; }
+    .header { padding: 0 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-brand">
+    <span>🏛</span>
+    Painel de Demandas
+  </div>
+  <div class="header-right">
+    <span class="badge-count" id="badge-count">0 demandas</span>
+    <button id="btn-logout" onclick="logout()" style="display:none">Sair</button>
+  </div>
+</div>
+
+<!-- TELA LOGIN -->
+<div id="tela-login">
+  <div class="login-card">
+    <!-- Toggle login/cadastro -->
+    <div style="display:flex;background:var(--cinza-100);border-radius:10px;padding:3px;margin-bottom:1.5rem;gap:3px;">
+      <button id="tab-login" onclick="abaLogin()" style="flex:1;border:none;border-radius:8px;padding:7px;font-size:13px;font-weight:600;cursor:pointer;font-family:var(--font);background:var(--azul);color:#fff;transition:all .15s;">Entrar</button>
+      <button id="tab-cadastro" onclick="abaCadastro()" style="flex:1;border:none;border-radius:8px;padding:7px;font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font);background:transparent;color:var(--cinza-500);transition:all .15s;">Criar conta</button>
+    </div>
+
+    <!-- Painel LOGIN -->
+    <div id="painel-login">
+      <h2 style="font-size:18px;font-weight:600;margin-bottom:4px;">Acesso ao Gabinete</h2>
+      <p style="color:var(--cinza-500);font-size:13px;margin-bottom:1.25rem;">Entre com seu e-mail e senha cadastrados</p>
+      <div class="field">
+        <label>E-mail</label>
+        <input type="email" id="login-email" placeholder="seu@email.com">
+      </div>
+      <div class="field">
+        <label>Senha</label>
+        <input type="password" id="login-senha" placeholder="••••••••" onkeydown="if(event.key==='Enter')fazerLogin()">
+      </div>
+      <button class="btn-azul" onclick="fazerLogin()" id="btn-login-submit">Entrar</button>
+    </div>
+
+    <!-- Painel CADASTRO -->
+    <div id="painel-cadastro" style="display:none;">
+      <h2 style="font-size:18px;font-weight:600;margin-bottom:4px;">Criar conta</h2>
+      <p style="color:var(--cinza-500);font-size:13px;margin-bottom:1.25rem;">Cadastre seu e-mail e senha para acessar o painel</p>
+      <div class="field">
+        <label>E-mail</label>
+        <input type="email" id="cad-email" placeholder="seu@email.com">
+      </div>
+      <div class="field">
+        <label>Senha (mínimo 6 caracteres)</label>
+        <input type="password" id="cad-senha" placeholder="••••••••">
+      </div>
+      <div class="field">
+        <label>Confirmar senha</label>
+        <input type="password" id="cad-senha2" placeholder="••••••••" onkeydown="if(event.key==='Enter')fazerCadastro()">
+      </div>
+      <button class="btn-azul" onclick="fazerCadastro()" id="btn-cadastro-submit">Criar conta</button>
+    </div>
+
+    <!-- Divisor -->
+    <div style="display:flex;align-items:center;gap:10px;margin:1.1rem 0;">
+      <div style="flex:1;height:1px;background:var(--cinza-200);"></div>
+      <span style="font-size:12px;color:var(--cinza-500);">ou continue com</span>
+      <div style="flex:1;height:1px;background:var(--cinza-200);"></div>
+    </div>
+
+    <!-- Botão Google -->
+    <button onclick="loginGoogle()" style="width:100%;display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;border:1.5px solid var(--cinza-300);border-radius:9px;padding:10px;font-size:14px;font-weight:500;cursor:pointer;font-family:var(--font);color:var(--cinza-700);transition:border-color .15s,background .15s;" onmouseover="this.style.borderColor='var(--azul)';this.style.background='var(--azul-claro)'" onmouseout="this.style.borderColor='var(--cinza-300)';this.style.background='#fff'">
+      <svg width="18" height="18" viewBox="0 0 48 48"><path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/><path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/><path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/><path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.35-8.16 2.35-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/><path fill="none" d="M0 0h48v48H0z"/></svg>
+      Entrar com Google
+    </button>
+
+    <p id="login-erro" style="color:var(--vermelho);font-size:13px;margin-top:10px;display:none;"></p>
+  </div>
+</div>
+
+<!-- TELA APP -->
+<div id="tela-app">
+<div class="container">
+
+  <!-- BLOCO 1: ENTRADA -->
+  <div class="card">
+    <div class="card-label">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+      Bloco 1 — Entrada da demanda
+    </div>
+
+    <div class="key-row">
+      <input type="password" id="gemini-key" placeholder="Cole sua chave Gemini API aqui (AIza...)">
+      <span class="key-tag">GEMINI</span>
+    </div>
+
+    <label style="font-size:13px;color:var(--cinza-500);display:block;margin-bottom:6px;">Mensagem do cidadão — cole aqui</label>
+    <textarea class="big-textarea" id="msg-input" placeholder="Ex: João da Silva   Rua Santana, 391   Bairro João Paulo II   poste sem luz há 3 dias (foto anexada)"></textarea>
+
+    <div class="upload-zone" id="drop-zone">
+      <svg width="22" height="22" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+      Clique ou arraste fotos aqui
+      <input type="file" accept="image/*" multiple id="photo-input">
+    </div>
+    <div class="thumbs" id="thumbs"></div>
+
+    <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+      <button class="btn-gerar" id="btn-gerar" onclick="gerarIndicacao()">
+        <svg width="18" height="18" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+        Gerar indicação
+      </button>
+      <div class="loading" id="loading">
+        <div class="spinner"></div>
+        IA processando...
+      </div>
+    </div>
+  </div>
+
+  <!-- BLOCO 2: RESULTADO -->
+  <div class="card" id="bloco-resultado" style="display:none">
+    <div class="card-label">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+      Bloco 2 — Resultado da IA
+    </div>
+
+    <div class="tags-row" id="tags-row"></div>
+
+    <div class="result-block">
+      <div class="result-block-header">
+        <div style="flex:1">
+          <div class="result-label">Assunto</div>
+          <div class="result-text" id="r-assunto"></div>
+        </div>
+        <button class="btn-copy" onclick="copiar('r-assunto',this)">
+          <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          Copiar
+        </button>
+      </div>
+    </div>
+
+    <div class="result-block">
+      <div class="result-block-header">
+        <div style="flex:1">
+          <div class="result-label">Ementa</div>
+          <div class="result-text" id="r-ementa"></div>
+        </div>
+        <button class="btn-copy" onclick="copiar('r-ementa',this)">
+          <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          Copiar
+        </button>
+      </div>
+    </div>
+
+    <div class="result-block">
+      <div class="result-block-header">
+        <div style="flex:1">
+          <div class="result-label">Justificativa</div>
+          <div class="result-text" id="r-justificativa"></div>
+        </div>
+        <button class="btn-copy" onclick="copiar('r-justificativa',this)">
+          <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          Copiar
+        </button>
+      </div>
+    </div>
+
+    <div class="result-block">
+      <div class="result-block-header">
+        <div style="flex:1">
+          <div class="result-label">Texto oficial completo</div>
+          <div class="result-text" id="r-texto"></div>
+        </div>
+        <button class="btn-copy" onclick="copiar('r-texto',this)">
+          <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          Copiar tudo
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BLOCO 3: STATUS -->
+  <div class="card" id="bloco-status" style="display:none">
+    <div class="card-label">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+      Bloco 3 — Status da demanda
+    </div>
+    <div class="status-row">
+      <button class="status-btn ativo" onclick="setStatus(this,'recebida')">📥 Recebida</button>
+      <button class="status-btn" onclick="setStatus(this,'protocolada')">✅ Protocolada</button>
+      <button class="status-btn" onclick="setStatus(this,'acompanhamento')">🔄 Em acompanhamento</button>
+      <button class="status-btn" onclick="setStatus(this,'resolvida')">🎉 Resolvida</button>
+    </div>
+  </div>
+
+  <!-- BLOCO 4: AÇÕES -->
+  <div class="card" id="bloco-acoes" style="display:none">
+    <div class="card-label">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+      Bloco 4 — Mensagens para o cidadão
+    </div>
+
+    <div>
+      <div class="msg-label">📲 Confirmação de protocolo</div>
+      <div class="msg-box" id="msg-confirmacao"></div>
+      <div class="acoes-row">
+        <button class="btn-copy" onclick="copiarMsg('msg-confirmacao',this)">
+          <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          Copiar mensagem
+        </button>
+        <button class="btn-verde" onclick="marcarProtocolada()">✅ Marcar como protocolada</button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div>
+      <div class="msg-label">⏰ Retorno após 7 dias <span style="background:var(--azul-claro);color:var(--azul-escuro);border-radius:20px;padding:2px 9px;font-size:11px;font-weight:600;margin-left:4px;">agendar no WhatsApp</span></div>
+      <div class="msg-box" id="msg-retorno"></div>
+      <div class="acoes-row">
+        <button class="btn-copy" onclick="copiarMsg('msg-retorno',this)">
+          <svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+          Copiar mensagem
+        </button>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <button class="btn-sec" onclick="salvarFirebase()">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-3m-1 4l-3 3m0 0l-3-3m3 3V4"/></svg>
+        Salvar no Firebase
+      </button>
+      <button class="btn-sec" onclick="novaDemanda()">
+        <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+        Nova demanda
+      </button>
+    </div>
+  </div>
+
+  <!-- HISTÓRICO -->
+  <div class="card" id="bloco-historico" style="display:none">
+    <div class="card-label">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      Histórico de demandas
+    </div>
+    <div id="lista-historico"></div>
+  </div>
+
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- FIREBASE -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { getFirestore, collection, addDoc, getDocs, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+  import { getStorage, ref, uploadString, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-storage.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDoAKplG92IizfM5syMk1rtBp8FaJgo-O8",
+    authDomain: "gabinete-demandas-5fad7.firebaseapp.com",
+    projectId: "gabinete-demandas-5fad7",
+    storageBucket: "gabinete-demandas-5fad7.firebasestorage.app",
+    messagingSenderId: "151350640168",
+    appId: "1:151350640168:web:ab1ada4e9ab106e0bdbf1d"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getFirestore(app);
+  const storage = getStorage(app);
+  const googleProvider = new GoogleAuthProvider();
+
+  window._auth = auth;
+  window._db = db;
+  window._storage = storage;
+  window._googleProvider = googleProvider;
+  window._fns = { signInWithEmailAndPassword, createUserWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, signOut, onAuthStateChanged, collection, addDoc, getDocs, query, orderBy, serverTimestamp, ref, uploadString, getDownloadURL };
+
+  onAuthStateChanged(auth, user => {
+    if (user) {
+      document.getElementById('tela-login').style.display = 'none';
+      document.getElementById('tela-app').style.display = 'block';
+      document.getElementById('btn-logout').style.display = 'block';
+      carregarHistorico();
+    } else {
+      document.getElementById('tela-login').style.display = 'flex';
+      document.getElementById('tela-app').style.display = 'none';
+      document.getElementById('btn-logout').style.display = 'none';
+    }
+  });
+</script>
+
+<script>
+  // ---- AUTH ----
+  async function fazerLogin() {
+    const email = document.getElementById('login-email').value.trim();
+    const senha = document.getElementById('login-senha').value;
+    const btn = document.getElementById('btn-login-submit');
+    const erro = document.getElementById('login-erro');
+    btn.disabled = true; btn.textContent = 'Entrando...';
+    erro.style.display = 'none';
+    try {
+      await window._fns.signInWithEmailAndPassword(window._auth, email, senha);
+    } catch(e) {
+      erro.textContent = 'E-mail ou senha incorretos.';
+      erro.style.display = 'block';
+    }
+    btn.disabled = false; btn.textContent = 'Entrar';
+  }
+
+  async function logout() {
+    await window._fns.signOut(window._auth);
+  }
+
+  // ---- FOTOS ----
+  let fotosB64 = [];
+  document.getElementById('photo-input').addEventListener('change', function(e) {
+    Array.from(e.target.files).forEach(f => {
+      const reader = new FileReader();
+      reader.onload = ev => {
+        fotosB64.push(ev.target.result);
+        const img = document.createElement('img');
+        img.src = ev.target.result;
+        img.className = 'thumb';
+        img.alt = 'foto';
+        document.getElementById('thumbs').appendChild(img);
+      };
+      reader.readAsDataURL(f);
+    });
+  });
+
+  // ---- GERAR ----
+  let dadosAtuais = {};
+  let statusAtual = 'recebida';
+
+  async function gerarIndicacao() {
+    const msg = document.getElementById('msg-input').value.trim();
+    const key = document.getElementById('gemini-key').value.trim();
+    if (!msg) { toast('Cole a mensagem do cidadão primeiro.'); return; }
+    if (!key) { toast('Cole sua chave Gemini API primeiro.'); return; }
+
+    document.getElementById('btn-gerar').disabled = true;
+    document.getElementById('loading').style.display = 'flex';
+    document.getElementById('bloco-resultado').style.display = 'none';
+    document.getElementById('bloco-status').style.display = 'none';
+    document.getElementById('bloco-acoes').style.display = 'none';
+
+    const prompt = `Você é um assistente de gabinete legislativo municipal. Analise a mensagem do cidadão e gere os textos formais necessários para uma indicação legislativa.
+
+Mensagem do cidadão:
+"${msg}"
+
+Retorne APENAS um objeto JSON válido, sem markdown, sem texto extra, com estas chaves:
+{
+  "nome": "nome do cidadão ou 'Cidadão'",
+  "rua": "endereço completo",
+  "bairro": "nome do bairro",
+  "tipo": "categoria curta da demanda (ex: Iluminação pública, Pavimentação, Saneamento, Limpeza pública)",
+  "prioridade": "Alta, Média ou Baixa",
+  "assunto": "título formal e objetivo para a indicação legislativa",
+  "ementa": "ementa formal no padrão de câmara municipal brasileira, com indicação do endereço",
+  "justificativa": "justificativa técnica formal com 3 parágrafos: contexto do problema, impacto na comunidade e fundamentação legal/administrativa",
+  "texto_oficial": "texto oficial completo da indicação legislativa no padrão formal de câmara municipal, incluindo vocativo ao Presidente, exposição do problema, fundamentação e pedido formal de encaminhamento ao órgão competente"
+}`;
+
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${key}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.3, maxOutputTokens: 2048 }
+        })
+      });
+      const data = await res.json();
+      if (data.error) throw new Error(data.error.message);
+      let text = data.candidates[0].content.parts[0].text;
+      text = text.replace(/```json|```/g,'').trim();
+      const parsed = JSON.parse(text);
+      dadosAtuais = parsed;
+      dadosAtuais.fotosSalvas = fotosB64;
+      dadosAtuais.msgOriginal = msg;
+      dadosAtuais.criadoEm = new Date().toISOString();
+      renderResultado(parsed);
+    } catch(e) {
+      toast('Erro: verifique a chave Gemini e tente novamente.');
+      console.error(e);
+    }
+
+    document.getElementById('btn-gerar').disabled = false;
+    document.getElementById('loading').style.display = 'none';
+  }
+
+  function renderResultado(d) {
+    document.getElementById('r-assunto').textContent = d.assunto || '';
+    document.getElementById('r-ementa').textContent = d.ementa || '';
+    document.getElementById('r-justificativa').textContent = d.justificativa || '';
+    document.getElementById('r-texto').textContent = d.texto_oficial || '';
+
+    // Tags
+    const tags = document.getElementById('tags-row');
+    tags.innerHTML = '';
+    if (d.tipo) tags.innerHTML += `<span class="tag tag-tipo">📋 ${d.tipo}</span>`;
+    if (d.prioridade) {
+      const cls = d.prioridade === 'Alta' ? 'tag-alta' : d.prioridade === 'Média' ? 'tag-media' : 'tag-baixa';
+      const icone = d.prioridade === 'Alta' ? '🔴' : d.prioridade === 'Média' ? '🟡' : '🟢';
+      tags.innerHTML += `<span class="tag ${cls}">${icone} ${d.prioridade}</span>`;
+    }
+    if (d.bairro) tags.innerHTML += `<span class="tag tag-bairro">📍 ${d.bairro}</span>`;
+
+    // Msgs WhatsApp
+    const nome = (d.nome && d.nome !== 'Cidadão') ? ', ' + d.nome.split(' ')[0] : '';
+    document.getElementById('msg-confirmacao').textContent =
+      `Olá${nome} 👋\n\nSua solicitação referente a "${d.tipo || 'sua demanda'}" foi registrada e encaminhada ao setor responsável ✅\n\nAssim que houver atualização, entro em contato. Qualquer dúvida, estou à disposição!`;
+    document.getElementById('msg-retorno').textContent =
+      `Olá${nome} 👋\n\nPassando para saber se sua solicitação sobre "${d.tipo || 'sua demanda'}" já foi atendida.\n\nSe tiver outra demanda, pode me enviar por aqui 🙂\n\nPreciso de: nome, rua e número, bairro, foto e uma breve descrição do problema.`;
+
+    document.getElementById('bloco-resultado').style.display = 'block';
+    document.getElementById('bloco-status').style.display = 'block';
+    document.getElementById('bloco-acoes').style.display = 'block';
+
+    // Atualiza contador
+    const atual = parseInt(document.getElementById('badge-count').textContent) || 0;
+    document.getElementById('badge-count').textContent = (atual + 1) + (atual + 1 === 1 ? ' demanda' : ' demandas');
+  }
+
+  // ---- STATUS ----
+  function setStatus(btn, status) {
+    document.querySelectorAll('.status-btn').forEach(b => b.classList.remove('ativo'));
+    btn.classList.add('ativo');
+    statusAtual = status;
+    dadosAtuais.status = status;
+  }
+
+  function marcarProtocolada() {
+    document.querySelectorAll('.status-btn')[1].click();
+    toast('✅ Demanda marcada como protocolada!');
+  }
+
+  // ---- COPIAR ----
+  function copiar(id, btn) {
+    const text = document.getElementById(id).textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      btn.classList.add('copiado');
+      btn.textContent = '✓ Copiado';
+      setTimeout(() => {
+        btn.classList.remove('copiado');
+        btn.innerHTML = '<svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg> Copiar';
+      }, 2000);
+    });
+  }
+
+  function copiarMsg(id, btn) {
+    const text = document.getElementById(id).textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      btn.classList.add('copiado');
+      btn.textContent = '✓ Copiada!';
+      setTimeout(() => {
+        btn.classList.remove('copiado');
+        btn.innerHTML = '<svg width="13" height="13" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg> Copiar mensagem';
+      }, 2000);
+    });
+  }
+
+  // ---- FIREBASE SAVE ----
+  async function salvarFirebase() {
+    if (!dadosAtuais.assunto) { toast('Gere a indicação primeiro.'); return; }
+    try {
+      const { collection, addDoc, serverTimestamp } = window._fns;
+      const docData = {
+        nome: dadosAtuais.nome || 'Cidadão',
+        rua: dadosAtuais.rua || '',
+        bairro: dadosAtuais.bairro || '',
+        tipo: dadosAtuais.tipo || '',
+        prioridade: dadosAtuais.prioridade || '',
+        assunto: dadosAtuais.assunto || '',
+        ementa: dadosAtuais.ementa || '',
+        justificativa: dadosAtuais.justificativa || '',
+        texto_oficial: dadosAtuais.texto_oficial || '',
+        status: statusAtual,
+        msgOriginal: dadosAtuais.msgOriginal || '',
+        criadoEm: serverTimestamp()
+      };
+      await addDoc(collection(window._db, 'demandas'), docData);
+      toast('✅ Demanda salva no Firebase!');
+      carregarHistorico();
+    } catch(e) {
+      toast('Erro ao salvar. Verifique as permissões do Firestore.');
+      console.error(e);
+    }
+  }
+
+  // ---- HISTÓRICO ----
+  async function carregarHistorico() {
+    try {
+      const { collection, getDocs, query, orderBy } = window._fns;
+      const q = query(collection(window._db, 'demandas'), orderBy('criadoEm','desc'));
+      const snap = await getDocs(q);
+      const lista = document.getElementById('lista-historico');
+      lista.innerHTML = '';
+      if (snap.empty) {
+        lista.innerHTML = '<p style="font-size:13px;color:var(--cinza-500);text-align:center;padding:1rem;">Nenhuma demanda salva ainda.</p>';
+      } else {
+        snap.forEach(doc => {
+          const d = doc.data();
+          const statusCor = {
+            recebida: { bg:'var(--cinza-200)', c:'var(--cinza-700)' },
+            protocolada: { bg:'var(--azul-claro)', c:'var(--azul-escuro)' },
+            acompanhamento: { bg:'var(--amarelo-claro)', c:'var(--amarelo)' },
+            resolvida: { bg:'var(--verde-claro)', c:'var(--verde)' }
+          }[d.status] || { bg:'var(--cinza-200)', c:'var(--cinza-700)' };
+          lista.innerHTML += `
+            <div class="hist-item">
+              <div class="hist-item-info">
+                <strong>${d.assunto || 'Sem título'}</strong>
+                <span>${d.nome || ''} · ${d.bairro || ''} · ${d.tipo || ''}</span>
+              </div>
+              <span class="hist-badge" style="background:${statusCor.bg};color:${statusCor.c}">${d.status || 'recebida'}</span>
+            </div>`;
+        });
+        document.getElementById('badge-count').textContent = snap.size + (snap.size === 1 ? ' demanda' : ' demandas');
+      }
+      document.getElementById('bloco-historico').style.display = 'block';
+    } catch(e) { console.error(e); }
+  }
+
+  // ---- NOVA DEMANDA ----
+  function novaDemanda() {
+    document.getElementById('msg-input').value = '';
+    document.getElementById('thumbs').innerHTML = '';
+    fotosB64 = [];
+    dadosAtuais = {};
+    statusAtual = 'recebida';
+    document.getElementById('bloco-resultado').style.display = 'none';
+    document.getElementById('bloco-status').style.display = 'none';
+    document.getElementById('bloco-acoes').style.display = 'none';
+    document.querySelectorAll('.status-btn')[0].click();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    toast('Nova demanda pronta!');
+  }
+
+  // ---- TOAST ----
+  function toast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  window.fazerLogin = fazerLogin;
+  window.logout = logout;
+  window.gerarIndicacao = gerarIndicacao;
+  window.setStatus = setStatus;
+  window.marcarProtocolada = marcarProtocolada;
+  window.copiar = copiar;
+  window.copiarMsg = copiarMsg;
+  window.salvarFirebase = salvarFirebase;
+  window.novaDemanda = novaDemanda;
+</script>
+</body>
+</html>
